@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MiniMart Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f6f4; --panel:#ffffff; --line:#dfe6e2; --fg:#17211c; --muted:#5f6d66;
+  --side:#14201b; --side-fg:#c9d6cf; --side-active:#1f8a5b;
+  --accent:#1f8a5b; --accent-soft:#e3f3eb; --blue:#2563c9;
+  --good:#1f8a5b; --warn:#b26a00; --warn-soft:#fdf1dc; --bad:#d23b3b; --bad-soft:#fde8e8;
+  --c1:#1f8a5b; --c2:#2563c9; --c3:#b26a00; --c4:#8a4bd1; --c5:#d23b3b;
+  --font:"Inter","Noto Sans Lao",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Space Grotesk","Noto Sans Lao","Inter",system-ui,sans-serif;
+  --radius:8px; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1512; --panel:#171f1b; --line:#2a3530; --fg:#e6ede9; --muted:#9aa9a1;
+  --side:#0a0f0d; --side-fg:#b3c2ba; --side-active:#23a06a;
+  --accent:#3cc286; --accent-soft:#16352a; --blue:#6aa1ff;
+  --good:#3cc286; --warn:#f0a83a; --warn-soft:#3a2c14; --bad:#ff6b6b; --bad-soft:#3d1c1c;
+  --c1:#3cc286; --c2:#6aa1ff; --c3:#f0a83a; --c4:#b58bff; --c5:#ff6b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px}
+html[lang="lo"] body{line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100%}
+.side{background:var(--side);color:var(--side-fg);padding-block:20px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--display);font-weight:600;font-size:18px;padding-left:6px}
+.brand svg{flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;color:var(--side-fg);text-decoration:none;font-size:13.5px}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a.on{background:var(--side-active);color:#fff;font-weight:600}
+.nav svg{width:16px;height:16px;flex:none}
+.side-foot{margin-top:auto;padding-left:6px}
+.side-foot button{background:transparent;color:var(--side-fg);border:1px solid #3a4a42;border-radius:6px;padding:6px 12px;cursor:pointer}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding-block:10px;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px))}
+.search{flex:1;max-width:420px;position:relative}
+.search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+.results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:280px;overflow:auto;z-index:6}
+.results button{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border:0;background:none;text-align:left;cursor:pointer;gap:8px}
+.results button:hover{background:var(--bg)}
+.top .spacer{flex:1}
+.who{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}
+.role{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--accent-soft);color:var(--good)}
+.role.admin{background:var(--warn-soft);color:var(--warn)}
+.date{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:18px;padding:2px;background:var(--bg);flex:none}
+.lang button{border:0;background:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad)}
+.btn.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.small{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.round{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;border:0;cursor:pointer;flex:none}
+.content{padding-block:24px 40px;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-size:22px;font-weight:600;margin:0}
+h2{font-family:var(--display);font-size:18px;font-weight:600;margin:0}
+.ptitle{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.live{font-size:12px;color:var(--good);background:var(--accent-soft);padding:3px 9px;border-radius:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.live.slow{color:var(--warn);background:var(--warn-soft)}.live.slow::before{background:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.band{display:grid;grid-template-columns:1fr 340px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.band>section{padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.band>section+section{border-left:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:1px solid var(--line);border-radius:var(--radius);padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tile .n{font-family:var(--display);font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .u{font-size:11.5px;color:var(--muted)}
+.tile .l{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:flex;gap:6px;justify-content:center;align-items:center}
+.sum{display:flex;flex-direction:column;gap:10px}
+.sumrow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:6px;padding:11px 14px;gap:10px}
+.sumrow span{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sumrow b{font-size:16px;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);padding-left:12px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid2b{display:grid;grid-template-columns:300px 1fr;gap:20px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px}
+.panel-b{padding:16px}
+.pd{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center}
+.kv{display:flex;flex-direction:column}
+.kv a,.kv div{display:flex;justify-content:space-between;padding:7px 0;text-decoration:none;color:var(--fg);gap:10px}
+.kv b{font-variant-numeric:tabular-nums}
+.kv .bad{color:var(--bad)} .kv .warn{color:var(--warn)}
+.kv a:hover span{text-decoration:underline}
+.donut{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.tops{display:grid;grid-template-columns:repeat(3,1fr)}
+.tops>div{padding:16px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.tops>div+div{border-left:1px solid var(--line)}
+.thumb{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;color:#fff}
+.tops .nm{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tops .q{font-family:var(--display);font-size:22px;font-weight:600}
+.tops .q small{font-size:13px;color:var(--muted);font-weight:400;font-family:var(--font)}
+.po{display:flex;flex-direction:column}
+.po>div{padding:18px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.po>div+div{border-top:1px solid var(--line)}
+.po .big{font-family:var(--display);font-size:26px;color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600}
+.pill.good{background:var(--accent-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.ex{background:var(--bg);color:var(--muted);border:1px solid var(--line);font-weight:500;margin-left:6px}
+.muted{color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select,.form input,.form select,.login input{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:end}
+.form label,.login label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:500}
+.form input:disabled{opacity:.6}
+.pos{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pbtn{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pbtn:hover{border-color:var(--accent)}
+.pbtn:disabled{opacity:.45;cursor:not-allowed}
+.pbtn b{font-weight:600;font-size:13px;line-height:1.3}
+.pbtn span{font-size:12px;color:var(--muted)}
+.cart{position:sticky;top:76px}
+.cline{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cline .qty{display:flex;align-items:center;gap:6px}
+.cline .qty button{width:26px;height:26px;border:1px solid var(--line);background:var(--panel);border-radius:5px;cursor:pointer}
+.total{display:flex;justify-content:space-between;font-family:var(--display);font-size:20px;font-weight:600;padding:14px 0}
+.empty{color:var(--muted);padding:18px 0;text-align:center}
+.gate{max-width:520px;margin:60px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.gate p{color:var(--muted);margin:0;line-height:1.6}
+.loginwrap{min-height:100%;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.login{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.login .head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.login .brand{color:var(--fg);padding:0}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:500;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+.err{color:var(--bad);font-size:13px}
+@media (max-width:1100px){.band{grid-template-columns:1fr}.band>section+section{border-left:0;border-top:1px solid var(--line)}.grid2,.grid2b,.pos{grid-template-columns:1fr}.cart{position:static}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;align-items:center;gap:14px;padding-block:10px;padding-right:max(14px,env(safe-area-inset-right,0px));overflow-x:auto}
+  .nav{flex-direction:row}.nav a{white-space:nowrap;padding:7px 10px}.side .brand span{display:none}.side-foot{margin-top:0}
+  .top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-wrap:wrap}
+  .date,.who .nm{display:none}
+  .content{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .pd{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div class="loginwrap" id="loginScreen" hidden>
+  <form class="login" id="loginForm">
+    <div class="head">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1f8a5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg><span>MiniMart Stock</span></div>
+      <div class="lang" role="group" aria-label="Language / ພາສາ"><button type="button" data-lang="lo" lang="lo">ລາວ</button><button type="button" data-lang="en">EN</button></div>
+    </div>
+    <h1 data-i="login_title"></h1>
+    <label><span data-i="email"></span><input id="l-email" type="email" autocomplete="username" required></label>
+    <label><span data-i="password"></span><input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit" id="l-btn" data-i="sign_in"></button>
+    <span class="err" id="l-err" role="alert"></span>
+  </form>
+</div>
+
+<!-- Setup / no-access message -->
+<div class="loginwrap" id="msgScreen" hidden><div class="gate"><h1 id="msgTitle"></h1><p id="msgBody"></p><button class="btn" id="msgLogout" hidden data-i="logout"></button></div></div>
+
+<!-- App -->
+<div class="app" id="appScreen" hidden>
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3cc286" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>
+      <span>MiniMart Stock</span>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#dashboard" data-v="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span data-i="nav_dashboard"></span></a>
+      <a href="#products" data-v="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg><span data-i="nav_products"></span></a>
+      <a href="#sell" data-v="sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg><span data-i="nav_sell"></span></a>
+      <a href="#receive" data-v="receive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h13v10H3z"/><path d="M16 10h4l2 3v4h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg><span data-i="nav_purchases"></span></a>
+      <a href="#reports" data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><path d="M6 16l4-5 4 3 5-7"/></svg><span data-i="nav_reports"></span></a>
+    </nav>
+    <div class="side-foot"><button id="logout" data-i="logout"></button></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="round" id="quickSell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="gsearch" type="search" autocomplete="off">
+        <div class="results" id="gresults" hidden></div>
+      </div>
+      <div class="spacer"></div>
+      <span class="date" id="today"></span>
+      <span class="who"><span class="nm" id="who-name"></span><span class="role" id="who-role"></span></span>
+      <div class="lang" role="group" aria-label="Language / ພາສາ"><button type="button" data-lang="lo" lang="lo">ລາວ</button><button type="button" data-lang="en">EN</button></div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ---------- Language ---------- */
+const TXT = {
+en:{
+  nav_dashboard:'Dashboard', nav_products:'Products', nav_sell:'Sell (POS)', nav_purchases:'Purchases', nav_reports:'Reports',
+  login_title:'Sign in', email:'Email', password:'Password', sign_in:'Sign in', signing_in:'Signing in…', logout:'Log out',
+  bad_login:'Wrong email or password.', setup_title:'Setup needed', setup_body:'Put your Supabase URL and anon key in config.js, then upload the site again.',
+  noprofile_title:'No shop access', noprofile_body:'Your login works, but it is not linked to this shop. Ask the admin to run the setup script again.',
+  new_sale:'New sale', search_ph:'Search product or barcode', live:'Live', offline:'Not connected. Check the internet.',
+  loading:'Loading shop data…', role_admin:'Admin', role_staff:'Staff',
+  empty_products:'No products yet. The admin can add the first product on the Products page.',
+  sales_activity:'Sales activity today', kip:'Kip', sales_today:'Sales today', receipts:'Receipts', customers:'Customers served',
+  qty:'Qty', items_sold:'Items sold', to_receive:'To be received', inv_summary:'Inventory summary', in_hand:'Quantity in hand',
+  stock_value:'Stock value (cost)', product_details:'Product details', low_items:'Low stock items', near_items:'Near expiry (30 days)',
+  categories:'Categories', all_items:'All items', healthy:'Healthy stock', above_reorder:'above reorder point',
+  donut_aria:'{p}% of items above reorder point', top_selling:'Top selling items', total_sold:'Total sold',
+  purchase_orders:'Purchase orders', open_label:'Open', qty_ordered:'Quantity ordered', total_cost:'Total cost',
+  sales_by_pay:'Sales by payment', today:'Today', payment:'Payment', items:'Items', total:'Total', all:'All',
+  pay_Cash:'Cash', 'pay_QR transfer':'QR transfer', example:'Example',
+  add_product:'Add product', edit:'Edit', del:'Delete', confirm_del:'Click again to delete', deleted:'Product deleted',
+  cancel:'Cancel', save_changes:'Save changes', updated:'Product updated',
+  barcode:'Barcode', product_name:'Product name (English)', name_lo:'Product name (Lao)', category:'Category', unit:'Unit',
+  unit_ph:'bottle, pack…', cost_price:'Cost price (₭)', sell_price:'Selling price (₭)', opening:'Opening stock',
+  reorder_point:'Reorder point', expiry_date:'Expiry date', supplier:'Supplier', save_product:'Save product',
+  dup_barcode:'That barcode is already used. Enter a different one.', product_saved:'Product saved',
+  filter_ph:'Filter by name or barcode', all_cats:'All categories', all_status:'All stock status',
+  st_good:'In stock', st_warn:'Low stock', st_bad:'Out of stock', count_of:'{a} of {b} items',
+  product:'Product', cost:'Cost', price:'Price', stock:'Stock', reorder_at:'Reorder at', status:'Status', expiry:'Expiry',
+  no_expiry:'No expiry', expired:'Expired', exp_today:'Expires today', days_left:'{d} days left', no_match:'No products match these filters.',
+  sell_hint:'Scan a barcode and press Enter, or tap a product.', sell_ph:'Barcode or product name', in_stock_n:'{n} in stock',
+  not_found:'No product found.', current_sale:'Current sale', each:'{p} each',
+  cart_empty:'No items yet. Tap a product to add it.', clear:'Clear', take_payment:'Take payment', saving:'Saving…',
+  remove_one:'Remove one', add_one:'Add one', only_n:'Only {n} {u} in stock', sale_saved:'Sale {no} saved · {t}',
+  not_enough:'Not enough stock for {n}. The list has been refreshed.', save_failed:'Could not save. Check the connection and try again.',
+  auto_po:'Create orders for {n} low-stock item(s)', order:'Order', date:'Date', receive_goods:'Receive goods',
+  po_Open:'Open', po_Received:'Received', recv_no_order:'Receive without an order', quantity:'Quantity',
+  cost_unit:'Cost per unit (₭)', invoice:'Invoice no.', add_stock:'Add to stock', no_orders:'No purchase orders yet.',
+  po_received:'{po} received, stock updated', created:'Created {x}', added:'{q} {u} of {n} added', unknown_sup:'Unknown supplier',
+  low_report:'Low stock · reorder today', none_low:'Nothing is low. Good work.', near_report:'Near expiry · move to front or discount',
+  none_near:'No items expire in the next 30 days.', movements:'Stock movements', last7:'Last 7 days', datetime:'Date and time',
+  type:'Type', reference:'Reference', staff:'Staff', someone:'Someone', none_moves:'No stock movements in the last 7 days.',
+  mv_Sale:'Sale', mv_Receive:'Receive', mv_Damage:'Damage', mv_Adjustment:'Adjustment',
+  'ref_Opening stock':'Opening stock', 'ref_No invoice':'No invoice'
+},
+lo:{
+  nav_dashboard:'ໜ້າຫຼັກ', nav_products:'ສິນຄ້າ', nav_sell:'ຂາຍສິນຄ້າ (POS)', nav_purchases:'ສັ່ງຊື້', nav_reports:'ລາຍງານ',
+  login_title:'ເຂົ້າສູ່ລະບົບ', email:'ອີເມວ', password:'ລະຫັດຜ່ານ', sign_in:'ເຂົ້າສູ່ລະບົບ', signing_in:'ກຳລັງເຂົ້າສູ່ລະບົບ…', logout:'ອອກຈາກລະບົບ',
+  bad_login:'ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ.', setup_title:'ຕ້ອງຕັ້ງຄ່າກ່ອນ', setup_body:'ໃສ່ Supabase URL ແລະ anon key ໃນໄຟລ໌ config.js, ແລ້ວອັບໂຫຼດເວັບໄຊອີກຄັ້ງ.',
+  noprofile_title:'ບໍ່ມີສິດເຂົ້າຮ້ານ', noprofile_body:'ບັນຊີຂອງທ່ານເຂົ້າໄດ້, ແຕ່ຍັງບໍ່ໄດ້ເຊື່ອມກັບຮ້ານນີ້. ກະລຸນາໃຫ້ຜູ້ດູແລແລ່ນສະຄຣິບຕັ້ງຄ່າອີກຄັ້ງ.',
+  new_sale:'ຂາຍໃໝ່', search_ph:'ຄົ້ນຫາສິນຄ້າ ຫຼື ບາໂຄດ', live:'ອອນລາຍ', offline:'ບໍ່ໄດ້ເຊື່ອມຕໍ່. ກວດເບິ່ງອິນເຕີເນັດ.',
+  loading:'ກຳລັງໂຫຼດຂໍ້ມູນຮ້ານ…', role_admin:'ຜູ້ດູແລ', role_staff:'ພະນັກງານ',
+  empty_products:'ຍັງບໍ່ມີສິນຄ້າ. ຜູ້ດູແລສາມາດເພີ່ມສິນຄ້າທຳອິດໄດ້ທີ່ໜ້າສິນຄ້າ.',
+  sales_activity:'ການຂາຍມື້ນີ້', kip:'ກີບ', sales_today:'ຍອດຂາຍມື້ນີ້', receipts:'ໃບບິນ', customers:'ລູກຄ້າທີ່ບໍລິການ',
+  qty:'ຈຳນວນ', items_sold:'ສິນຄ້າທີ່ຂາຍໄດ້', to_receive:'ລໍຖ້າຮັບ', inv_summary:'ສະຫຼຸບສາງ', in_hand:'ຈຳນວນໃນສາງ',
+  stock_value:'ມູນຄ່າສາງ (ຕົ້ນທຶນ)', product_details:'ລາຍລະອຽດສິນຄ້າ', low_items:'ສິນຄ້າໃກ້ໝົດ', near_items:'ໃກ້ໝົດອາຍຸ (30 ມື້)',
+  categories:'ໝວດໝູ່', all_items:'ສິນຄ້າທັງໝົດ', healthy:'ສາງປົກກະຕິ', above_reorder:'ສູງກວ່າຈຸດສັ່ງຊື້ຄືນ',
+  donut_aria:'ສິນຄ້າ {p}% ສູງກວ່າຈຸດສັ່ງຊື້ຄືນ', top_selling:'ສິນຄ້າຂາຍດີ', total_sold:'ຂາຍໄດ້ທັງໝົດ',
+  purchase_orders:'ໃບສັ່ງຊື້', open_label:'ລໍຖ້າຮັບ', qty_ordered:'ຈຳນວນທີ່ສັ່ງ', total_cost:'ຕົ້ນທຶນລວມ',
+  sales_by_pay:'ຍອດຂາຍຕາມການຊຳລະ', today:'ມື້ນີ້', payment:'ການຊຳລະ', items:'ລາຍການ', total:'ລວມ', all:'ທັງໝົດ',
+  pay_Cash:'ເງິນສົດ', 'pay_QR transfer':'ໂອນ QR', example:'ຕົວຢ່າງ',
+  add_product:'ເພີ່ມສິນຄ້າ', edit:'ແກ້ໄຂ', del:'ລຶບ', confirm_del:'ກົດອີກຄັ້ງເພື່ອລຶບ', deleted:'ລຶບສິນຄ້າແລ້ວ',
+  cancel:'ຍົກເລີກ', save_changes:'ບັນທຶກການປ່ຽນແປງ', updated:'ອັບເດດສິນຄ້າແລ້ວ',
+  barcode:'ບາໂຄດ', product_name:'ຊື່ສິນຄ້າ (ອັງກິດ)', name_lo:'ຊື່ສິນຄ້າ (ລາວ)', category:'ໝວດໝູ່', unit:'ຫົວໜ່ວຍ',
+  unit_ph:'ແກ້ວ, ຫໍ່…', cost_price:'ລາຄາຕົ້ນທຶນ (₭)', sell_price:'ລາຄາຂາຍ (₭)', opening:'ຈຳນວນເລີ່ມຕົ້ນ',
+  reorder_point:'ຈຸດສັ່ງຊື້ຄືນ', expiry_date:'ວັນໝົດອາຍຸ', supplier:'ຜູ້ສະໜອງ', save_product:'ບັນທຶກສິນຄ້າ',
+  dup_barcode:'ບາໂຄດນີ້ມີແລ້ວ. ກະລຸນາໃສ່ບາໂຄດອື່ນ.', product_saved:'ບັນທຶກສິນຄ້າແລ້ວ',
+  filter_ph:'ກັ່ນຕອງຕາມຊື່ ຫຼື ບາໂຄດ', all_cats:'ທຸກໝວດໝູ່', all_status:'ທຸກສະຖານະ',
+  st_good:'ມີສິນຄ້າ', st_warn:'ໃກ້ໝົດ', st_bad:'ໝົດແລ້ວ', count_of:'{a} ຈາກ {b} ລາຍການ',
+  product:'ສິນຄ້າ', cost:'ຕົ້ນທຶນ', price:'ລາຄາ', stock:'ຄົງເຫຼືອ', reorder_at:'ສັ່ງຄືນເມື່ອ', status:'ສະຖານະ', expiry:'ໝົດອາຍຸ',
+  no_expiry:'ບໍ່ມີວັນໝົດອາຍຸ', expired:'ໝົດອາຍຸແລ້ວ', exp_today:'ໝົດອາຍຸມື້ນີ້', days_left:'ເຫຼືອ {d} ມື້', no_match:'ບໍ່ພົບສິນຄ້າທີ່ກົງກັບການກັ່ນຕອງ.',
+  sell_hint:'ສະແກນບາໂຄດແລ້ວກົດ Enter, ຫຼື ແຕະສິນຄ້າ.', sell_ph:'ບາໂຄດ ຫຼື ຊື່ສິນຄ້າ', in_stock_n:'ຄົງເຫຼືອ {n}',
+  not_found:'ບໍ່ພົບສິນຄ້າ.', current_sale:'ການຂາຍປັດຈຸບັນ', each:'{p} / ໜ່ວຍ',
+  cart_empty:'ຍັງບໍ່ມີສິນຄ້າ. ແຕະສິນຄ້າເພື່ອເພີ່ມ.', clear:'ລ້າງ', take_payment:'ຮັບເງິນ', saving:'ກຳລັງບັນທຶກ…',
+  remove_one:'ລົບອອກ 1', add_one:'ເພີ່ມ 1', only_n:'ມີພຽງ {n} {u} ໃນສາງ', sale_saved:'ບັນທຶກການຂາຍ {no} ແລ້ວ · {t}',
+  not_enough:'{n} ມີບໍ່ພໍ. ລາຍການໄດ້ອັບເດດແລ້ວ.', save_failed:'ບັນທຶກບໍ່ສຳເລັດ. ກວດການເຊື່ອມຕໍ່ ແລ້ວລອງໃໝ່.',
+  auto_po:'ສ້າງໃບສັ່ງຊື້ສຳລັບສິນຄ້າໃກ້ໝົດ {n} ລາຍການ', order:'ໃບສັ່ງຊື້', date:'ວັນທີ', receive_goods:'ຮັບສິນຄ້າ',
+  po_Open:'ລໍຖ້າຮັບ', po_Received:'ຮັບແລ້ວ', recv_no_order:'ຮັບສິນຄ້າໂດຍບໍ່ມີໃບສັ່ງຊື້', quantity:'ຈຳນວນ',
+  cost_unit:'ຕົ້ນທຶນຕໍ່ໜ່ວຍ (₭)', invoice:'ເລກໃບແຈ້ງໜີ້', add_stock:'ເພີ່ມເຂົ້າສາງ', no_orders:'ຍັງບໍ່ມີໃບສັ່ງຊື້.',
+  po_received:'ຮັບ {po} ແລ້ວ, ອັບເດດສາງແລ້ວ', created:'ສ້າງ {x} ແລ້ວ', added:'ເພີ່ມ {n} {q} {u} ແລ້ວ', unknown_sup:'ບໍ່ຮູ້ຜູ້ສະໜອງ',
+  low_report:'ສິນຄ້າໃກ້ໝົດ · ສັ່ງຊື້ມື້ນີ້', none_low:'ບໍ່ມີສິນຄ້າໃກ້ໝົດ.', near_report:'ໃກ້ໝົດອາຍຸ · ວາງໄວ້ທາງໜ້າ ຫຼື ຫຼຸດລາຄາ',
+  none_near:'ບໍ່ມີສິນຄ້າໝົດອາຍຸໃນ 30 ມື້ຂ້າງໜ້າ.', movements:'ການເຄື່ອນໄຫວສາງ', last7:'7 ມື້ຜ່ານມາ', datetime:'ວັນທີ ແລະ ເວລາ',
+  type:'ປະເພດ', reference:'ອ້າງອີງ', staff:'ພະນັກງານ', someone:'ບາງຄົນ', none_moves:'ບໍ່ມີການເຄື່ອນໄຫວສາງໃນ 7 ມື້ຜ່ານມາ.',
+  mv_Sale:'ຂາຍ', mv_Receive:'ຮັບເຂົ້າ', mv_Damage:'ເສຍຫາຍ', mv_Adjustment:'ປັບປຸງ',
+  'ref_Opening stock':'ຈຳນວນເລີ່ມຕົ້ນ', 'ref_No invoice':'ບໍ່ມີໃບແຈ້ງໜີ້'
+}};
+const LO_CAT = {'Drinks':'ເຄື່ອງດື່ມ','Dry food':'ອາຫານແຫ້ງ','Dairy':'ຜະລິດຕະພັນນົມ','Bakery':'ເບເກີຣີ','Fresh':'ອາຫານສົດ','Snacks':'ເຂົ້າໜົມ','Personal care':'ເຄື່ອງໃຊ້ສ່ວນຕົວ','Household':'ເຄື່ອງໃຊ້ໃນເຮືອນ'};
+const LO_UNIT = {'bottle':'ແກ້ວ','pack':'ຫໍ່','bag':'ຖົງ','carton':'ກັບ','loaf':'ກ້ອນ','cup':'ຈອກ','box':'ກັບ','tube':'ຫຼອດ','can':'ກະປ໋ອງ'};
+
+let LANG = 'lo';
+try { const l = localStorage.getItem('minimart-lang'); if (l === 'lo' || l === 'en') LANG = l; } catch(e) {}
+const t = (k, v = {}) => { let s = (TXT[LANG][k] ?? TXT.en[k] ?? k); for (const [a,b] of Object.entries(v)) s = s.replaceAll('{'+a+'}', b); return s; };
+const tOr = (k, raw) => TXT[LANG][k] ?? raw;
+const pName = p => LANG === 'lo' && p.nameLo ? p.nameLo : p.name;
+const cName = c => LANG === 'lo' && LO_CAT[c] ? LO_CAT[c] : c;
+const uName = u => LANG === 'lo' && LO_UNIT[u] ? LO_UNIT[u] : u;
+
+/* ---------- Helpers ---------- */
+const CFG = window.MINIMART_CONFIG || {};
+const CUR = ' ₭';
+const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+const money = n => fmt(n) + CUR;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayMs = 864e5;
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const todayISO = () => iso(new Date());
+const daysTo = s => s ? Math.round((new Date(s+'T00:00:00') - new Date(todayISO()+'T00:00:00'))/dayMs) : null;
+const catColor = {'Drinks':'var(--c2)','Dry food':'var(--c3)','Dairy':'var(--c4)','Bakery':'var(--c3)','Fresh':'var(--c1)','Snacks':'var(--c5)','Personal care':'var(--c4)','Household':'var(--c1)'};
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast._h); toast._h = setTimeout(() => el.hidden = true, 2800); }
+const show = id => ['loginScreen','msgScreen','appScreen'].forEach(s => document.getElementById(s).hidden = s !== id);
+
+/* ---------- State ---------- */
+const S = { phase:'loading', role:null, uid:null, profiles:{}, products:[], receipts:[], moves:[], orders:[], live:false };
+let sb = null, channel = null;
+const products = () => S.products;
+const prod = code => S.products.find(p => p.code === code);
+const isAdmin = () => S.role === 'admin';
+const status = p => p.stock <= 0 ? [t('st_bad'),'bad'] : p.stock <= p.reorder ? [t('st_warn'),'warn'] : [t('st_good'),'good'];
+const expState = p => { const d = daysTo(p.expiry); if (d == null) return null; if (d < 0) return [t('expired'),'bad',d]; if (d <= 30) return [d === 0 ? t('exp_today') : t('days_left',{d}), d <= 7 ? 'bad' : 'warn', d]; return null; };
+const staffName = id => (S.profiles[id] && S.profiles[id].name) || t('someone');
+
+async function loadAll(){
+  const midnight = new Date(); midnight.setHours(0,0,0,0);
+  const since7 = new Date(Date.now() - 7*dayMs).toISOString();
+  const [pr, od, rc, mv, pf] = await Promise.all([
+    sb.from('products').select('*').order('name'),
+    sb.from('orders').select('*').order('date', {ascending:false}).limit(200),
+    sb.from('receipts').select('*').gte('created_at', midnight.toISOString()).order('created_at'),
+    sb.from('moves').select('*').gte('created_at', since7).order('created_at', {ascending:false}).limit(300),
+    sb.from('profiles').select('id,name,role'),
+  ]);
+  const err = [pr, od, rc, mv, pf].find(r => r.error);
+  if (err) throw err.error;
+  S.products = pr.data.map(p => ({...p, nameLo:p.name_lo, stock:p.qty, cost:Number(p.cost), price:Number(p.price)}));
+  S.orders = od.data; S.receipts = rc.data.map(r => ({...r, total:Number(r.total)})); S.moves = mv.data;
+  S.profiles = Object.fromEntries(pf.data.map(p => [p.id, p]));
+}
+let reloadTimer = null;
+function scheduleReload(){ clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { try { await loadAll(); render(); } catch(e) {} }, 300); }
+async function refreshNow(){ try { await loadAll(); } catch(e) {} render(); }
+function errText(e){ return (e && (e.message || e.details)) || ''; }
+
+/* ---------- Dashboard ---------- */
+const liveBadge = () => `<span class="live ${S.live?'':'slow'}">${S.live ? t('live') : t('offline')}</span>`;
+function vDashboard(){
+  const P = products();
+  const todayR = S.receipts;
+  const salesToday = todayR.reduce((s,r)=>s+r.total,0);
+  const itemsToday = todayR.reduce((s,r)=>s+r.items.reduce((a,i)=>a+i.qty,0),0);
+  const openPO = S.orders.filter(p => p.status === 'Open');
+  const toReceive = openPO.reduce((s,p)=>s+p.lines.reduce((a,l)=>a+l.qty,0),0);
+  const low = P.filter(p => p.stock <= p.reorder);
+  const near = P.filter(p => expState(p));
+  const inHand = P.reduce((s,p)=>s+Math.max(0,p.stock),0);
+  const value = P.reduce((s,p)=>s+Math.max(0,p.stock)*p.cost,0);
+  const cats = new Set(P.map(p=>p.cat)).size;
+  const pct = P.length ? Math.round(P.filter(p => p.stock > p.reorder).length / P.length * 100) : 0;
+  const C = 2*Math.PI*44;
+  const top = [...P].sort((a,b)=>b.sold-a.sold).slice(0,3);
+  const poCost = openPO.reduce((s,p)=>s+p.lines.reduce((a,l)=>a+l.qty*l.cost,0),0);
+  const pays = ['Cash','QR transfer'].map(pay => { const rs = todayR.filter(r=>r.pay===pay); return {pay,n:rs.length,items:rs.reduce((s,r)=>s+r.items.reduce((a,i)=>a+i.qty,0),0),total:rs.reduce((s,r)=>s+r.total,0)}; });
+  const ic = d => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/>${d}</svg>`;
+  return `
+  <div class="toolbar" style="justify-content:space-between"><h1>${t('nav_dashboard')}</h1>${liveBadge()}</div>
+  ${P.length ? '' : `<div class="panel panel-b muted">${t('empty_products')}</div>`}
+  <div class="band">
+    <section>
+      <h2>${t('sales_activity')}</h2>
+      <div class="tiles">
+        <div class="tile"><span class="n" style="color:var(--accent)">${fmt(salesToday/1000)}k</span><span class="u">${t('kip')}</span><span class="l">${ic('<path d="M8 12l3 3 5-6"/>')}${t('sales_today')}</span></div>
+        <div class="tile"><span class="n" style="color:var(--blue)">${todayR.length}</span><span class="u">${t('receipts')}</span><span class="l">${ic('<path d="M9 9h6M9 13h6"/>')}${t('customers')}</span></div>
+        <div class="tile"><span class="n" style="color:var(--c4)">${itemsToday}</span><span class="u">${t('qty')}</span><span class="l">${ic('<path d="M12 7v5l3 2"/>')}${t('items_sold')}</span></div>
+        <div class="tile"><span class="n" style="color:var(--warn)">${toReceive}</span><span class="u">${t('qty')}</span><span class="l">${ic('<path d="M12 8v8M8 12h8"/>')}${t('to_receive')}</span></div>
+      </div>
+    </section>
+    <section>
+      <h2>${t('inv_summary')}</h2>
+      <div class="sum">
+        <div class="sumrow"><span>${t('in_hand')}</span><b>${fmt(inHand)}</b></div>
+        <div class="sumrow"><span>${t('stock_value')}</span><b>${money(value)}</b></div>
+      </div>
+    </section>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('product_details')}</p></div>
+      <div class="panel-b pd">
+        <div class="kv">
+          <a href="#reports" class="bad"><span>${t('low_items')}</span><b>${low.length}</b></a>
+          <a href="#reports" class="warn"><span>${t('near_items')}</span><b>${near.length}</b></a>
+          <div><span>${t('categories')}</span><b>${cats}</b></div>
+          <a href="#products"><span>${t('all_items')}</span><b>${P.length}</b></a>
+        </div>
+        <div class="donut">
+          <span>${t('healthy')}</span>
+          <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${esc(t('donut_aria',{p:pct}))}">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--line)" stroke-width="20"/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--accent)" stroke-width="20" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 60 60)"/>
+            <text x="60" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="var(--fg)">${pct}%</text>
+          </svg>
+          <span class="muted" style="font-size:11.5px">${t('above_reorder')}</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('top_selling')}</p><span class="muted" style="font-size:12px">${t('total_sold')}</span></div>
+      <div class="tops">${top.map(p => `<div><div class="thumb" style="background:${catColor[p.cat]||'var(--c1)'}">${esc(p.name.slice(0,2).toUpperCase())}</div><span class="nm" title="${esc(pName(p))}">${esc(pName(p))}</span><span class="q">${p.sold} <small>${esc(LANG==='lo'?uName(p.unit):p.unit+'s')}</small></span></div>`).join('') || `<p class="empty" style="grid-column:1/-1">${t('not_found')}</p>`}</div>
+    </div>
+  </div>
+  <div class="grid2b">
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('purchase_orders')}</p><span class="muted" style="font-size:12px">${t('open_label')}</span></div>
+      <div class="po">
+        <div><span>${t('qty_ordered')}</span><span class="big">${fmt(toReceive)}</span></div>
+        <div><span>${t('total_cost')}</span><span class="big">${money(poCost)}</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('sales_by_pay')}</p><span class="muted" style="font-size:12px">${t('today')}</span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>${t('payment')}</th><th class="num">${t('receipts')}</th><th class="num">${t('items')}</th><th class="num">${t('total')}</th></tr></thead>
+        <tbody>${pays.map(r=>`<tr><td>${t('pay_'+r.pay)}</td><td class="num">${r.n}</td><td class="num">${r.items}</td><td class="num">${money(r.total)}</td></tr>`).join('')}
+        <tr><td><b>${t('all')}</b></td><td class="num"><b>${todayR.length}</b></td><td class="num"><b>${itemsToday}</b></td><td class="num"><b>${money(salesToday)}</b></td></tr></tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Products ---------- */
+let pFilter = {q:'',cat:'',st:''}; let editing = null; let formOpen = false; let armedDel = null;
+const matches = (p, q) => { q = q.toLowerCase(); return p.name.toLowerCase().includes(q) || (p.nameLo||'').includes(q) || p.code.includes(q); };
+function vProducts(){
+  const P = products();
+  const cats = [...new Set(P.map(p=>p.cat))].sort();
+  const rows = P.filter(p => {
+    if (pFilter.q && !matches(p, pFilter.q)) return false;
+    if (pFilter.cat && p.cat !== pFilter.cat) return false;
+    if (pFilter.st && status(p)[1] !== pFilter.st) return false;
+    return true;
+  });
+  const e = editing ? prod(editing) : null;
+  const val = (k, d='') => esc(e ? (e[k] ?? d) : d);
+  return `
+  <div class="toolbar" style="justify-content:space-between"><h1>${t('nav_products')}</h1>${isAdmin()?`<button class="btn primary" id="addToggle">${t('add_product')}</button>`:''}</div>
+  ${isAdmin() && formOpen ? `<div class="panel"><div class="panel-b">
+    <form class="form" id="addForm">
+      <label>${t('barcode')}<input id="f-code" required value="${val('code')}" ${e?'disabled':''}></label>
+      <label>${t('product_name')}<input id="f-name" required value="${val('name')}"></label>
+      <label>${t('name_lo')}<input id="f-namelo" lang="lo" value="${val('nameLo')}"></label>
+      <label>${t('category')}<input id="f-cat" list="catlist" required value="${val('cat')}"></label>
+      <label>${t('unit')}<input id="f-unit" placeholder="${esc(t('unit_ph'))}" required value="${val('unit')}"></label>
+      <label>${t('cost_price')}<input id="f-cost" type="number" min="0" required value="${val('cost')}"></label>
+      <label>${t('sell_price')}<input id="f-price" type="number" min="0" required value="${val('price')}"></label>
+      ${e ? '' : `<label>${t('opening')}<input id="f-stock" type="number" min="0" value="0"></label>`}
+      <label>${t('reorder_point')}<input id="f-reorder" type="number" min="0" value="${val('reorder',5)}"></label>
+      <label>${t('expiry_date')}<input id="f-exp" type="date" value="${val('expiry')}"></label>
+      <label>${t('supplier')}<input id="f-sup" value="${val('supplier')}"></label>
+      <div class="toolbar"><button class="btn" type="button" id="f-cancel">${t('cancel')}</button><button class="btn primary" type="submit" id="f-save">${e?t('save_changes'):t('save_product')}</button></div>
+      <span class="err" id="addErr"></span>
+    </form>
+    <datalist id="catlist">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  </div></div>` : ''}
+  <div class="toolbar">
+    <input id="pq" type="search" placeholder="${esc(t('filter_ph'))}" value="${esc(pFilter.q)}" aria-label="${esc(t('filter_ph'))}">
+    <select id="pcat" aria-label="${esc(t('category'))}"><option value="">${t('all_cats')}</option>${cats.map(c=>`<option value="${esc(c)}" ${c===pFilter.cat?'selected':''}>${esc(cName(c))}</option>`).join('')}</select>
+    <select id="pst" aria-label="${esc(t('status'))}"><option value="">${t('all_status')}</option><option value="good" ${pFilter.st==='good'?'selected':''}>${t('st_good')}</option><option value="warn" ${pFilter.st==='warn'?'selected':''}>${t('st_warn')}</option><option value="bad" ${pFilter.st==='bad'?'selected':''}>${t('st_bad')}</option></select>
+    <span class="muted">${t('count_of',{a:rows.length,b:P.length})}</span>
+  </div>
+  <div class="panel tablewrap"><table>
+    <thead><tr><th>${t('barcode')}</th><th>${t('product')}</th><th>${t('category')}</th><th class="num">${t('cost')}</th><th class="num">${t('price')}</th><th class="num">${t('stock')}</th><th class="num">${t('reorder_at')}</th><th>${t('status')}</th><th>${t('expiry')}</th>${isAdmin()?'<th></th>':''}</tr></thead>
+    <tbody>${rows.map(p => { const [sl,sc] = status(p), x = expState(p); return `<tr>
+      <td class="muted">${esc(p.code)}</td><td><b>${esc(pName(p))}</b>${p.sample?`<span class="pill ex">${t('example')}</span>`:''}</td><td>${esc(cName(p.cat))}</td>
+      <td class="num">${fmt(p.cost)}</td><td class="num">${fmt(p.price)}</td>
+      <td class="num"><b>${p.stock}</b> <span class="muted">${esc(uName(p.unit))}</span></td><td class="num">${p.reorder}</td>
+      <td><span class="pill ${sc}">${sl}</span></td>
+      <td>${p.expiry ? (x ? `<span class="pill ${x[1]}">${x[0]}</span>` : `<span class="muted">${esc(p.expiry)}</span>`) : `<span class="muted">${t('no_expiry')}</span>`}</td>
+      ${isAdmin()?`<td><button class="btn small" data-edit="${esc(p.code)}">${t('edit')}</button> <button class="btn small danger ${armedDel===p.code?'armed':''}" data-del="${esc(p.code)}">${armedDel===p.code?t('confirm_del'):t('del')}</button></td>`:''}</tr>`; }).join('') || `<tr><td colspan="10" class="empty">${P.length ? t('no_match') : t('empty_products')}</td></tr>`}</tbody>
+  </table></div>`;
+}
+function bindProducts(){
+  document.getElementById('pq').oninput = e => { pFilter.q = e.target.value; render(); };
+  document.getElementById('pcat').onchange = e => { pFilter.cat = e.target.value; render(); };
+  document.getElementById('pst').onchange = e => { pFilter.st = e.target.value; render(); };
+  if (!isAdmin()) return;
+  document.getElementById('addToggle').onclick = () => { editing = null; formOpen = !formOpen; render(true); };
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; formOpen = true; render(true); window.scrollTo(0,0); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const code = b.dataset.del;
+    if (armedDel !== code) { armedDel = code; render(); setTimeout(() => { if (armedDel === code) { armedDel = null; render(); } }, 4000); return; }
+    armedDel = null; b.disabled = true;
+    const { error } = await sb.from('products').delete().eq('code', code);
+    toast(error ? t('save_failed') : t('deleted'));
+    await refreshNow();
+  });
+  const form = document.getElementById('addForm'); if (!form) return;
+  document.getElementById('f-cancel').onclick = () => { formOpen = false; editing = null; render(true); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const v = id => (document.getElementById(id)?.value ?? '').trim();
+    const code = editing || v('f-code');
+    const prev = editing ? prod(editing) : null;
+    const row = {name:v('f-name'), name_lo:v('f-namelo'), cat:v('f-cat'), unit:v('f-unit'), cost:+v('f-cost'), price:+v('f-price'), reorder:+v('f-reorder')||0, supplier:v('f-sup'), expiry:v('f-exp') || null, sample: !!(prev && prev.sample && prev.name === v('f-name')), updated_at:new Date().toISOString()};
+    document.getElementById('f-save').disabled = true;
+    let error;
+    if (editing) ({ error } = await sb.from('products').update(row).eq('code', code));
+    else {
+      ({ error } = await sb.from('products').insert({code, ...row, qty:0}));
+      const open = +v('f-stock') || 0;
+      if (!error && open > 0) ({ error } = await sb.rpc('receive_stock', {p_code:code, p_qty:open, p_expiry:row.expiry, p_cost:null, p_ref:'Opening stock'}));
+    }
+    if (error) {
+      document.getElementById('f-save').disabled = false;
+      document.getElementById('addErr').textContent = error.code === '23505' ? t('dup_barcode') : t('save_failed');
+      return;
+    }
+    toast(editing ? t('updated') : t('product_saved'));
+    formOpen = false; editing = null; await refreshNow();
+  };
+}
+
+/* ---------- Sell ---------- */
+let cart = []; let sq = ''; let pay = 'Cash'; let busy = false;
+function vSell(){
+  const list = products().filter(p => !sq || matches(p, sq));
+  const total = cart.reduce((s,c)=>s+c.qty*(prod(c.code)?.price||0),0);
+  return `
+  <div class="toolbar" style="justify-content:space-between"><h1>${t('nav_sell')}</h1><span class="muted">${t('sell_hint')}</span></div>
+  <div class="pos">
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="toolbar"><input id="sq" type="search" placeholder="${esc(t('sell_ph'))}" value="${esc(sq)}" style="flex:1" aria-label="${esc(t('sell_ph'))}"></div>
+      <div class="pgrid">${list.map(p => `<button class="pbtn" data-add="${esc(p.code)}" ${p.stock<=0?'disabled':''}><b>${esc(pName(p))}</b><span>${money(p.price)}</span><span>${p.stock<=0?t('st_bad'):t('in_stock_n',{n:p.stock})}</span></button>`).join('') || `<p class="empty">${t('not_found')}</p>`}</div>
+    </div>
+    <div class="panel cart">
+      <div class="panel-h"><p class="ptitle">${t('current_sale')}</p></div>
+      <div class="panel-b">
+        ${cart.length ? cart.map(c => { const p = prod(c.code); if (!p) return ''; return `<div class="cline"><span>${esc(pName(p))}<br><span class="muted" style="font-size:12px">${t('each',{p:money(p.price)})}</span></span><span class="qty"><button data-dec="${esc(c.code)}" aria-label="${esc(t('remove_one'))}">−</button>${c.qty}<button data-inc="${esc(c.code)}" aria-label="${esc(t('add_one'))}">+</button></span><b>${fmt(c.qty*p.price)}</b></div>`; }).join('') : `<p class="empty">${t('cart_empty')}</p>`}
+        <div class="total"><span>${t('total')}</span><span>${money(total)}</span></div>
+        <div class="toolbar" style="margin-bottom:12px">
+          <label class="muted" for="pay">${t('payment')}</label>
+          <select id="pay" style="flex:1"><option value="Cash" ${pay==='Cash'?'selected':''}>${t('pay_Cash')}</option><option value="QR transfer" ${pay==='QR transfer'?'selected':''}>${t('pay_QR transfer')}</option></select>
+        </div>
+        <div class="toolbar"><button class="btn" id="clear" ${cart.length&&!busy?'':'disabled'}>${t('clear')}</button><button class="btn primary" id="checkout" style="flex:1" ${cart.length&&!busy?'':'disabled'}>${busy?t('saving'):t('take_payment')}</button></div>
+      </div>
+    </div>
+  </div>`;
+}
+function addToCart(code){
+  const p = prod(code); if (!p || busy) return;
+  const c = cart.find(x => x.code === code);
+  if ((c ? c.qty : 0) + 1 > p.stock) { toast(t('only_n',{n:p.stock,u:uName(p.unit)})); return; }
+  if (c) c.qty++; else cart.push({code,qty:1});
+  render();
+}
+function bindSell(){
+  const inp = document.getElementById('sq');
+  inp.oninput = e => { sq = e.target.value; render(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { const p = prod(sq.trim()) || products().filter(p => matches(p, sq))[0]; if (p) { sq=''; addToCart(p.code); } } };
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addToCart(b.dataset.add));
+  document.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => addToCart(b.dataset.inc));
+  document.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { if (busy) return; const c = cart.find(x=>x.code===b.dataset.dec); c.qty--; if (!c.qty) cart = cart.filter(x=>x!==c); render(); });
+  document.getElementById('pay').onchange = e => pay = e.target.value;
+  document.getElementById('clear').onclick = () => { cart = []; render(); };
+  document.getElementById('checkout').onclick = async () => {
+    busy = true; render();
+    const { data, error } = await sb.rpc('record_sale', {p_pay:pay, p_items:cart.map(c => ({code:c.code, qty:c.qty}))});
+    busy = false;
+    if (error) {
+      const m = errText(error).match(/NOT_ENOUGH_STOCK:(\S+)/);
+      toast(m ? t('not_enough',{n:pName(prod(m[1]) || {name:m[1]})}) : t('save_failed'));
+    } else { cart = []; toast(t('sale_saved',{no:data.no,t:money(data.total)})); }
+    await refreshNow();
+  };
+}
+
+/* ---------- Purchases / receive ---------- */
+const lowWithoutPO = () => products().filter(p => p.stock <= p.reorder && !S.orders.some(po => po.status==='Open' && po.lines.some(l=>l.code===p.code)));
+function vReceive(){
+  const low = lowWithoutPO(); const P = products();
+  return `
+  <div class="toolbar" style="justify-content:space-between"><h1>${t('nav_purchases')}</h1>${isAdmin()?`<button class="btn primary" id="autoPO" ${low.length?'':'disabled'}>${t('auto_po',{n:low.length})}</button>`:''}</div>
+  <div class="panel tablewrap"><table>
+    <thead><tr><th>${t('order')}</th><th>${t('date')}</th><th>${t('supplier')}</th><th>${t('items')}</th><th class="num">${t('total_cost')}</th><th>${t('status')}</th><th></th></tr></thead>
+    <tbody>${S.orders.map(po => `<tr><td><b>${esc(po.no)}</b></td><td>${esc(po.date)}</td><td>${esc(po.supplier==='Unknown supplier'?t('unknown_sup'):po.supplier)}</td>
+      <td>${po.lines.map(l=>{const p=prod(l.code);return `${esc(p?pName(p):l.code)} × ${Number(l.qty)}`}).join('<br>')}</td>
+      <td class="num">${money(po.lines.reduce((s,l)=>s+l.qty*l.cost,0))}</td>
+      <td><span class="pill ${po.status==='Open'?'warn':'good'}">${t('po_'+po.status)}</span></td>
+      <td>${po.status==='Open'?`<button class="btn small primary" data-recv="${esc(po.no)}">${t('receive_goods')}</button>`:''}</td></tr>`).join('') || `<tr><td colspan="7" class="empty">${t('no_orders')}</td></tr>`}</tbody>
+  </table></div>
+  <div class="panel">
+    <div class="panel-h"><p class="ptitle">${t('recv_no_order')}</p></div>
+    <div class="panel-b"><form class="form" id="rForm">
+      <label>${t('product')}<select id="r-code">${P.map(p=>`<option value="${esc(p.code)}">${esc(pName(p))}</option>`).join('')}</select></label>
+      <label>${t('quantity')}<input id="r-qty" type="number" min="1" required></label>
+      ${isAdmin()?`<label>${t('cost_unit')}<input id="r-cost" type="number" min="0"></label>`:''}
+      <label>${t('expiry_date')}<input id="r-exp" type="date"></label>
+      <label>${t('invoice')}<input id="r-inv"></label>
+      <button class="btn primary" type="submit" id="r-save" ${P.length?'':'disabled'}>${t('add_stock')}</button>
+    </form></div>
+  </div>`;
+}
+function bindReceive(){
+  document.querySelectorAll('[data-recv]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc('receive_order', {p_no:b.dataset.recv});
+    toast(error ? t('save_failed') : t('po_received',{po:b.dataset.recv}));
+    await refreshNow();
+  });
+  const auto = document.getElementById('autoPO');
+  if (auto) auto.onclick = async () => {
+    auto.disabled = true;
+    const bySup = {};
+    lowWithoutPO().forEach(p => { (bySup[p.supplier||'Unknown supplier'] ||= []).push({code:p.code,qty:Math.max(p.reorder*2 - p.stock, 1),cost:p.cost}); });
+    const rows = Object.entries(bySup).map(([supplier, lines]) => ({no:'PO-' + todayISO().slice(2).replaceAll('-','') + '-' + Math.random().toString(36).slice(2,6).toUpperCase(), date:todayISO(), supplier, status:'Open', lines, created_by:S.uid}));
+    const { error } = await sb.from('orders').insert(rows);
+    toast(error ? t('save_failed') : t('created',{x:rows.map(r=>r.no).join(', ')}));
+    await refreshNow();
+  };
+  const rc = document.getElementById('r-code'), cost = document.getElementById('r-cost');
+  if (cost && rc.value) { cost.value = prod(rc.value)?.cost ?? ''; rc.onchange = () => { cost.value = prod(rc.value)?.cost ?? ''; }; }
+  document.getElementById('rForm').onsubmit = async e => {
+    e.preventDefault();
+    const code = rc.value, qty = +document.getElementById('r-qty').value, exp = document.getElementById('r-exp').value;
+    const p = prod(code); const btn = document.getElementById('r-save'); btn.disabled = true;
+    const { error } = await sb.rpc('receive_stock', {p_code:code, p_qty:qty, p_expiry:exp || null, p_cost: cost && cost.value !== '' ? +cost.value : null, p_ref:document.getElementById('r-inv').value});
+    btn.disabled = false;
+    if (error) { toast(t('save_failed')); return; }
+    toast(t('added',{q:qty,u:uName(p.unit),n:pName(p)}));
+    e.target.reset();
+    await refreshNow();
+  };
+}
+
+/* ---------- Reports ---------- */
+function vReports(){
+  const P = products();
+  const low = P.filter(p => p.stock <= p.reorder).sort((a,b)=>a.stock/(a.reorder||1) - b.stock/(b.reorder||1));
+  const near = P.filter(p => expState(p)).sort((a,b)=>expState(a)[2]-expState(b)[2]);
+  return `
+  <h1>${t('nav_reports')}</h1>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('low_report')}</p><span class="pill bad">${low.length}</span></div>
+      <div class="tablewrap"><table><thead><tr><th>${t('product')}</th><th class="num">${t('stock')}</th><th class="num">${t('reorder_at')}</th><th>${t('supplier')}</th></tr></thead>
+      <tbody>${low.map(p=>`<tr><td>${esc(pName(p))}</td><td class="num"><span class="pill ${status(p)[1]}">${p.stock}</span></td><td class="num">${p.reorder}</td><td>${esc(p.supplier||'')}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">${t('none_low')}</td></tr>`}</tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><p class="ptitle">${t('near_report')}</p><span class="pill warn">${near.length}</span></div>
+      <div class="tablewrap"><table><thead><tr><th>${t('product')}</th><th class="num">${t('stock')}</th><th>${t('expiry')}</th><th></th></tr></thead>
+      <tbody>${near.map(p=>{const e=expState(p);return `<tr><td>${esc(pName(p))}</td><td class="num">${p.stock}</td><td>${esc(p.expiry)}</td><td><span class="pill ${e[1]}">${e[0]}</span></td></tr>`}).join('') || `<tr><td colspan="4" class="empty">${t('none_near')}</td></tr>`}</tbody></table></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-h"><p class="ptitle">${t('movements')}</p><span class="muted" style="font-size:12px">${t('last7')}</span></div>
+    <div class="tablewrap"><table><thead><tr><th>${t('datetime')}</th><th>${t('product')}</th><th>${t('type')}</th><th class="num">${t('qty')}</th><th>${t('reference')}</th><th>${t('staff')}</th></tr></thead>
+    <tbody>${S.moves.map(m=>{const p=prod(m.code);const d=new Date(m.created_at);return `<tr><td class="muted">${iso(d)} ${d.toTimeString().slice(0,5)}</td><td>${esc(p?pName(p):m.code)}</td><td>${esc(tOr('mv_'+m.type,m.type))}</td><td class="num" style="color:${m.qty>0?'var(--good)':'var(--bad)'}">${m.qty>0?'+':''}${Number(m.qty)}</td><td>${esc(tOr('ref_'+m.ref,m.ref))}</td><td>${esc(staffName(m.staff))}</td></tr>`}).join('') || `<tr><td colspan="6" class="empty">${t('none_moves')}</td></tr>`}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- Router + chrome ---------- */
+const views = {dashboard:[vDashboard], products:[vProducts,bindProducts], sell:[vSell,bindSell], receive:[vReceive,bindReceive], reports:[vReports]};
+function current(){ const h = location.hash.slice(1); return views[h] ? h : 'dashboard'; }
+function applyChrome(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+  const gs = document.getElementById('gsearch'); gs.placeholder = t('search_ph'); gs.setAttribute('aria-label', t('search_ph'));
+  const qs = document.getElementById('quickSell'); qs.title = t('new_sale'); qs.setAttribute('aria-label', t('new_sale'));
+  document.getElementById('today').textContent = new Date().toLocaleDateString(LANG === 'lo' ? 'lo-LA' : 'en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  document.getElementById('who-name').textContent = S.uid ? staffName(S.uid) : '';
+  const r = document.getElementById('who-role');
+  r.textContent = S.role === 'admin' ? t('role_admin') : t('role_staff');
+  r.className = 'role' + (S.role === 'admin' ? ' admin' : '');
+  if (S.msg) { document.getElementById('msgTitle').textContent = t(S.msg + '_title'); document.getElementById('msgBody').textContent = t(S.msg + '_body'); }
+}
+let pendingRender = false;
+function render(force){
+  if (S.phase !== 'ready') return;
+  const view = document.getElementById('view');
+  const a = document.activeElement;
+  // Don't wipe a half-filled form when live data arrives; render once the person leaves it.
+  if (!force && a && view.contains(a) && a.closest('form')) { pendingRender = true; return; }
+  pendingRender = false;
+  const focusId = a && view.contains(a) ? a.id : null;
+  const sel = focusId && a.selectionStart != null ? a.selectionStart : null;
+  const v = current();
+  view.innerHTML = views[v][0]();
+  if (views[v][1]) views[v][1]();
+  document.querySelectorAll('#nav a').forEach(el => el.classList.toggle('on', el.dataset.v === v));
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (sel != null && el.setSelectionRange) try { el.setSelectionRange(sel, sel); } catch(e) {} } }
+}
+document.getElementById('view').addEventListener('focusout', () => {
+  setTimeout(() => { const a = document.activeElement; if (pendingRender && !(a && a.closest && a.closest('#view form'))) render(); }, 0);
+});
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => {
+  LANG = b.dataset.lang;
+  try { localStorage.setItem('minimart-lang', LANG); } catch(e) {}
+  applyChrome(); render(true);
+});
+window.addEventListener('hashchange', () => { render(true); window.scrollTo(0,0); });
+document.getElementById('quickSell').onclick = () => { location.hash = 'sell'; };
+
+const gs = document.getElementById('gsearch'), gr = document.getElementById('gresults');
+gs.oninput = () => {
+  const q = gs.value.trim();
+  if (!q) { gr.hidden = true; return; }
+  const hits = products().filter(p => matches(p, q)).slice(0,8);
+  gr.innerHTML = hits.map(p => `<button data-g="${esc(p.code)}"><span>${esc(pName(p))}</span><span class="pill ${status(p)[1]}">${p.stock} ${esc(uName(p.unit))}</span></button>`).join('') || `<div class="empty">${t('not_found')}</div>`;
+  gr.hidden = false;
+  gr.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { pFilter = {q:b.dataset.g,cat:'',st:''}; gs.value=''; gr.hidden = true; if (location.hash === '#products') render(true); else location.hash = 'products'; });
+};
+document.addEventListener('click', e => { if (!e.target.closest('.search')) gr.hidden = true; });
+
+/* ---------- Login + start ---------- */
+function showMessage(key, canLogout){
+  S.msg = key; applyChrome();
+  document.getElementById('msgLogout').hidden = !canLogout;
+  show('msgScreen');
+}
+async function enterApp(session){
+  S.uid = session.user.id;
+  const { data: me } = await sb.from('profiles').select('id,name,role').eq('id', S.uid).maybeSingle();
+  if (!me) { showMessage('noprofile', true); return; }
+  S.role = me.role;
+  try { await loadAll(); } catch(e) { S.live = false; }
+  S.phase = 'ready'; applyChrome(); show('appScreen'); render(true);
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel('shop');
+  ['products','receipts','moves','orders'].forEach(tb => channel.on('postgres_changes', {event:'*', schema:'public', table:tb}, scheduleReload));
+  channel.subscribe(st => { S.live = st === 'SUBSCRIBED'; if (st === 'SUBSCRIBED') scheduleReload(); else render(); });
+}
+document.getElementById('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = document.getElementById('l-btn'), err = document.getElementById('l-err');
+  btn.disabled = true; btn.textContent = t('signing_in'); err.textContent = '';
+  const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('l-email').value.trim(), password: document.getElementById('l-pass').value });
+  btn.disabled = false; btn.textContent = t('sign_in');
+  if (error) { err.textContent = error.status === 400 ? t('bad_login') : t('save_failed'); return; }
+  document.getElementById('l-pass').value = '';
+  enterApp(data.session);
+};
+async function logout(){
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  await sb.auth.signOut();
+  S.phase = 'loading'; S.uid = null; S.role = null; cart = [];
+  applyChrome(); show('loginScreen');
+}
+document.getElementById('logout').onclick = logout;
+document.getElementById('msgLogout').onclick = logout;
+window.addEventListener('focus', () => { if (S.phase === 'ready') scheduleReload(); });
+setInterval(() => { if (S.phase === 'ready') scheduleReload(); }, 60000);
+
+(async function start(){
+  applyChrome();
+  if (!window.supabase || !CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes('YOUR-') || !CFG.SUPABASE_ANON_KEY || CFG.SUPABASE_ANON_KEY.includes('YOUR-')) { showMessage('setup', false); return; }
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  const { data } = await sb.auth.getSession();
+  if (data.session) enterApp(data.session); else show('loginScreen');
+})();
+</script>
+</body>
+</html>
